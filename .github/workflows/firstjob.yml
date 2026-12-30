@@ -10,6 +10,11 @@ jobs:
   build:
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
+
+    env:
+      VERCEL_ORG_ID: "${{ secrets.PROJECT_ORG_ID }}"
+      PROJECT_ID: "${{secrets.PROJECT_ID}}"
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -25,15 +30,30 @@ jobs:
 
       - name: Build production bundle
         run: npm run build
-  deploy:
-    needs: [build]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v6
+      
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nextjs-dist
+          path: dist/
 
-      - name: "install vercel"
+      - name: Install Vercel CLI
         run: npm install --global vercel
 
-      - name: "devlopment on vercel"
-        run: vercel --prod --yes --token="${{secrets.NEXT_APP}}"
+      - name: Deploy to Vercel
+        run: vercel deployed dist --prod --yes --token="${{ secrets.NEXT_APP }}"
+
+
+
+  # deploy:
+  #   needs: [build]
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - name: Checkout code
+  #       uses: actions/checkout@v6
+
+  #     - name: "install vercel"
+  #       run: npm install --global vercel
+
+  #     - name: "devlopment on vercel"
+  #       run: vercel --prod --yes --token="${{secrets.NEXT_APP}}"
