@@ -25,3 +25,15 @@ jobs:
 
       - name: Build production bundle
         run: npm run build
+  deploy:
+    need: [build]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: "install vercel"
+        run: npm install --global vercel
+
+      - name: "devlopment on vercel"
+        run: vercel --prod --yes --token="${{secrets.NEXT_APP}}"
